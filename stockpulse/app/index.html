@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockPulse — Real-Time Stock Market Dashboard</title>
+<meta name="description" content="StockPulse: a real-time stock market dashboard with live charts, watchlists, portfolio tracking and AI-powered insights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ APP SHELL ============ -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="pulse-dot"></span>
+      <span class="brand-text">Stock<span>Pulse</span></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-ic">▤</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="stocks">
+        <span class="nav-ic">◈</span> Stocks &amp; Charts
+      </button>
+      <button class="nav-item" data-view="portfolio">
+        <span class="nav-ic">◎</span> Portfolio
+      </button>
+      <button class="nav-item" data-view="watchlist">
+        <span class="nav-ic">☆</span> Watchlist
+      </button>
+      <button class="nav-item" data-view="news">
+        <span class="nav-ic">▦</span> News &amp; Calendar
+      </button>
+      <button class="nav-item" data-view="ai">
+        <span class="nav-ic">✦</span> AI Insights
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle">
+        <span id="themeIcon">☾</span> <span id="themeLabel">Dark Mode</span>
+      </button>
+      <p class="sidebar-note">Live data via TradingView · Portfolio data simulated for demo</p>
+    </div>
+  </aside>
+
+  <!-- MOBILE NAV TOGGLE -->
+  <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">☰</button>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-search">
+        <input type="text" id="globalSearch" placeholder="Search ticker or company (e.g. AAPL, Tesla)…" autocomplete="off">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="market-status" id="marketStatus">Checking markets…</div>
+        <button class="btn-outline" id="authBtn">Sign In</button>
+      </div>
+    </header>
+
+    <!-- TICKER TAPE (TradingView widget - real live data) -->
+    <div class="ticker-tape-wrap">
+      <div class="tradingview-widget-container" id="tickerTapeWidget"></div>
+    </div>
+
+    <!-- VIEWS -->
+    <main class="views">
+
+      <!-- DASHBOARD VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-head">
+          <h1>Market Overview</h1>
+          <p>Live indices, movers, and sector performance — powered by TradingView real-time data.</p>
+        </div>
+
+        <div class="grid grid-4 kpi-row" id="exchangeStatusRow"></div>
+
+        <div class="grid grid-2">
+          <div class="glass-card span-2">
+            <div class="card-head"><h3>Global Indices</h3></div>
+            <div class="tradingview-widget-container" id="marketOverviewWidget"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="card-head"><h3>Top Movers</h3><span class="card-sub">Gainers · Losers · Most Active</span></div>
+            <div class="tradingview-widget-container" id="hotlistsWidget"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Market Heatmap</h3><span class="card-sub">S&amp;P 500 by sector</span></div>
+            <div class="tradingview-widget-container" id="heatmapWidget"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STOCKS / CHARTS VIEW -->
+      <section class="view" id="view-stocks">
+        <div class="view-head">
+          <h1>Stocks &amp; Charts</h1>
+          <p>Search any ticker for live candlestick charts, technical indicators, fundamentals, and news.</p>
+        </div>
+
+        <div class="symbol-picker" id="symbolPicker"></div>
+
+        <div class="stock-header glass-card" id="stockHeaderCard">
+          <div>
+            <h2 id="stockName">Apple Inc.</h2>
+            <span class="ticker-pill" id="stockTicker">AAPL</span>
+          </div>
+          <div class="stock-price-block">
+            <span class="stock-price" id="stockPrice">—</span>
+            <span class="stock-change" id="stockChange">—</span>
+          </div>
+          <div class="stock-actions">
+            <button class="btn-solid" id="addToWatchlistBtn">+ Watchlist</button>
+            <button class="btn-outline" id="addToPortfolioBtn">+ Portfolio</button>
+          </div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="tradingview-widget-container" id="advancedChartWidget" style="height:560px;"></div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="glass-card">
+            <div class="card-head"><h3>Key Stats</h3></div>
+            <div class="tradingview-widget-container" id="symbolInfoWidget"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Technical Analysis</h3></div>
+            <div class="tradingview-widget-container" id="techAnalysisWidget"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Company Profile</h3></div>
+            <div class="tradingview-widget-container" id="companyProfileWidget"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="card-head"><h3>Fundamentals</h3></div>
+            <div class="tradingview-widget-container" id="fundamentalsWidget"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Latest News</h3></div>
+            <div class="tradingview-widget-container" id="symbolNewsWidget"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO VIEW -->
+      <section class="view" id="view-portfolio">
+        <div class="view-head">
+          <h1>Portfolio Tracker</h1>
+          <p>Track holdings, cost basis, and live simulated profit &amp; loss.</p>
+        </div>
+
+        <div class="grid grid-4 kpi-row">
+          <div class="glass-card kpi"><span class="kpi-label">Portfolio Value</span><span class="kpi-value" id="pfValue">$0.00</span></div>
+          <div class="glass-card kpi"><span class="kpi-label">Total Cost Basis</span><span class="kpi-value" id="pfCost">$0.00</span></div>
+          <div class="glass-card kpi"><span class="kpi-label">Total P&amp;L</span><span class="kpi-value" id="pfPnl">$0.00</span></div>
+          <div class="glass-card kpi"><span class="kpi-label">Return</span><span class="kpi-value" id="pfReturn">0.00%</span></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <h3>Add Holding</h3>
+          </div>
+          <form class="inline-form" id="addHoldingForm">
+            <select id="holdingTicker"></select>
+            <input type="number" id="holdingShares" placeholder="Shares" min="0.0001" step="any" required>
+            <input type="number" id="holdingCost" placeholder="Avg. cost / share ($)" min="0.01" step="any" required>
+            <button type="submit" class="btn-solid">Add Holding</button>
+          </form>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card span-2">
+            <div class="card-head"><h3>Holdings</h3></div>
+            <div class="table-wrap">
+              <table class="data-table" id="holdingsTable">
+                <thead>
+                  <tr><th>Ticker</th><th>Shares</th><th>Avg Cost</th><th>Price</th><th>Market Value</th><th>P&amp;L</th><th></th></tr>
+                </thead>
+                <tbody id="holdingsBody"></tbody>
+              </table>
+              <p class="empty-state" id="holdingsEmpty" hidden>No holdings yet. Add your first position above.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="card-head"><h3>Asset Allocation</h3></div>
+            <canvas id="allocationChart" height="260"></canvas>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Simulated Performance (30D)</h3></div>
+            <canvas id="performanceChart" height="260"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- WATCHLIST VIEW -->
+      <section class="view" id="view-watchlist">
+        <div class="view-head">
+          <h1>Watchlists</h1>
+          <p>Organize tickers into custom lists and set price alerts.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head watchlist-head">
+            <div class="watchlist-tabs" id="watchlistTabs"></div>
+            <form id="newWatchlistForm" class="inline-form-sm">
+              <input type="text" id="newWatchlistName" placeholder="New watchlist name">
+              <button type="submit" class="btn-outline">+ New List</button>
+            </form>
+          </div>
+
+          <form class="inline-form" id="addWatchItemForm">
+            <select id="watchTicker"></select>
+            <input type="number" id="alertPrice" placeholder="Alert price (optional)" step="any">
+            <button type="submit" class="btn-solid">Add to List</button>
+          </form>
+
+          <div class="table-wrap">
+            <table class="data-table" id="watchlistTable">
+              <thead>
+                <tr><th>★</th><th>Ticker</th><th>Price</th><th>Change</th><th>Alert</th><th></th></tr>
+              </thead>
+              <tbody id="watchlistBody"></tbody>
+            </table>
+            <p class="empty-state" id="watchlistEmpty" hidden>This watchlist is empty. Add a ticker above.</p>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head"><h3>Daily Watchlist Summary</h3></div>
+          <div id="watchlistSummary" class="summary-text"></div>
+        </div>
+      </section>
+
+      <!-- NEWS VIEW -->
+      <section class="view" id="view-news">
+        <div class="view-head">
+          <h1>Market News &amp; Calendar</h1>
+          <p>Live financial headlines and the global economic calendar.</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="card-head"><h3>Top Stories</h3></div>
+            <div class="tradingview-widget-container" id="newsTimelineWidget" style="height:600px;"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Economic Calendar</h3></div>
+            <div class="tradingview-widget-container" id="econCalendarWidget" style="height:600px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI INSIGHTS VIEW -->
+      <section class="view" id="view-ai">
+        <div class="view-head">
+          <h1>AI-Powered Insights</h1>
+          <p>Rule-based demo insight engine — ask a question, or generate a summary for any ticker.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head"><h3>Ask StockPulse AI</h3><span class="card-sub">Natural-language query (demo engine)</span></div>
+          <form class="inline-form" id="aiQueryForm">
+            <input type="text" id="aiQueryInput" placeholder="e.g. “How is AAPL trending?” or “Is TSLA risky right now?”">
+            <button type="submit" class="btn-solid">Ask</button>
+          </form>
+          <div id="aiAnswer" class="ai-answer"></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="glass-card">
+            <div class="card-head"><h3>Stock Summary Generator</h3></div>
+            <div class="inline-form-sm">
+              <select id="aiSummaryTicker"></select>
+              <button class="btn-outline" id="aiSummaryBtn">Generate Summary</button>
+            </div>
+            <div id="aiSummaryOut" class="ai-answer"></div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head"><h3>Market Sentiment</h3></div>
+            <div id="sentimentGauge"></div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head"><h3>Risk Analysis — Your Portfolio</h3></div>
+          <div id="riskAnalysisOut" class="ai-answer"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>StockPulse — demo build. Live charts, indices, heatmap, and news via TradingView widgets (no API key required). Portfolio, watchlists, and AI insights use a simulated data engine for this demo. See <code>docs/</code> for the production architecture using Alpha Vantage / Finnhub / Twelve Data and a real backend.</p>
+    </footer>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal" id="authModal">
+    <button class="modal-close" id="authClose" aria-label="Close">×</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="login">Sign In</button>
+      <button class="modal-tab" data-tab="signup">Create Account</button>
+    </div>
+    <form id="loginForm" class="auth-form">
+      <label>Email<input type="email" id="loginEmail" required></label>
+      <label>Password<input type="password" id="loginPassword" required minlength="4"></label>
+      <p class="form-error" id="loginError" hidden></p>
+      <button type="submit" class="btn-solid btn-full">Sign In</button>
+    </form>
+    <form id="signupForm" class="auth-form" hidden>
+      <label>Name<input type="text" id="signupName" required></label>
+      <label>Email<input type="email" id="signupEmail" required></label>
+      <label>Password<input type="password" id="signupPassword" required minlength="4"></label>
+      <p class="form-error" id="signupError" hidden></p>
+      <button type="submit" class="btn-solid btn-full">Create Account</button>
+    </form>
+    <p class="modal-note">Demo account only — stored in your browser, never sent anywhere.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="js/universe.js"></script>
+<script src="js/priceEngine.js"></script>
+<script src="js/tvWidgets.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/portfolio.js"></script>
+<script src="js/watchlist.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
